@@ -51,7 +51,10 @@
     .item-title { font-weight:600; font-size:15px; white-space:pre-wrap; }
     .item-sub { font-size:12px; color:var(--muted); margin-top:4px; }
     .form-box { background:rgba(24,12,16,0.97); border:1px solid var(--accent); border-radius:16px; padding:14px; margin-bottom:14px; display:none; }
-    .form-box.open { display:block; }
+    .form-box.open { display:block; }  
+    .modal-wrap { position:fixed; inset:0; background:rgba(5,2,3,0.68); backdrop-filter:blur(4px); z-index:400; display:none; align-items:center; justify-content:center; padding:16px; }
+    .modal-wrap.open { display:flex; }
+
     input,select,textarea { width:100%; background:rgba(10,6,8,0.92); border:1px solid var(--border); color:var(--text); padding:11px 12px; border-radius:10px; font-size:15px; margin-bottom:10px; outline:none; }
     .tabs-sub { display:flex; background:var(--card); padding:4px; border-radius:12px; margin-bottom:12px; border:1px solid var(--border); }
     .tab-sub { flex:1; text-align:center; padding:8px 4px; border-radius:9px; font-size:13px; font-weight:700; color:var(--muted); cursor:pointer; }
@@ -92,20 +95,23 @@
       </div>
     </div>
 
-    <div id="fin-form" class="form-box">
-      <div style="font-weight:700;margin-bottom:10px;color:var(--accent);" id="fin-form-title">Новая операция</div>
-      <input type="hidden" id="fin-edit-row">
-      <div style="display:flex;gap:8px;">
-        <select id="fin-type" onchange="fillCats()"><option value="Доход">Доход (+)</option><option value="Расход">Расход (-)</option></select>
-        <select id="fin-cur"><option value="₽">₽ Рубли</option><option value="$">$ Доллары</option></select>
+    <div id="fin-modal" class="modal-wrap" onclick="if(event.target===this)closeFinForm()">
+      <div id="fin-form" class="form-box" style="display:block;width:100%;max-width:360px;margin:0;box-shadow:0 12px 40px rgba(0,0,0,0.85);">
+        <div style="font-weight:700;margin-bottom:10px;color:var(--accent);" id="fin-form-title">Новая операция</div>
+        <input type="hidden" id="fin-edit-row">
+        <div style="display:flex;gap:8px;">
+          <select id="fin-type" onchange="fillCats()"><option value="Доход">Доход (+)</option><option value="Расход">Расход (-)</option></select>
+          <select id="fin-cur"><option value="₽">₽ Рубли</option><option value="$">$ Доллары</option></select>
+        </div>
+        <select id="fin-wal"><option value="Наличные">Наличные</option><option value="Карта">Карта</option></select>
+        <input type="number" id="fin-amount" placeholder="Сумма">
+        <select id="fin-cat" onchange="checkCustomCat()"></select>
+        <input type="text" id="fin-custom-cat" placeholder="Название новой категории..." style="display:none;">
+        <input type="text" id="fin-desc" placeholder="Уточнение">
+        <div style="display:flex;gap:8px;"><button class="btn btn-primary" onclick="saveFin()">Сохранить</button><button class="btn" style="background:#27272a;" onclick="closeFinForm()">Отмена</button></div>
       </div>
-      <select id="fin-wal"><option value="Наличные">Наличные</option><option value="Карта">Карта</option></select>
-      <input type="number" id="fin-amount" placeholder="Сумма">
-      <select id="fin-cat" onchange="checkCustomCat()"></select>
-      <input type="text" id="fin-custom-cat" placeholder="Название новой категории..." style="display:none;">
-      <input type="text" id="fin-desc" placeholder="Уточнение">
-      <div style="display:flex;gap:8px;"><button class="btn btn-primary" onclick="saveFin()">Сохранить</button><button class="btn" style="background:#27272a;" onclick="closeFinForm()">Отмена</button></div>
     </div>
+
 
     <div class="box" id="bank-analytic">
       <div class="an-head">
@@ -181,7 +187,7 @@
     <div class="nav-item" onclick="switchTab('note',this)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="9" y1="14" x2="15" y2="14"/></svg>Заметки</div>
   </div>
   <script>
-    const API_URL="https://google.cohttps://script.google.com/macros/s/AKfycbwOAedSIXKFmcDHJe75pR4OLzxWX62sD1HeoXXX81W54NoTKs2f_4rZKHK_gMFeWJie9Q/exec";
+    const API_URL="https://script.google.com/macros/s/AKfycbwOAedSIXKFmcDHJe75pR4OLzxWX62sD1HeoXXX81W54NoTKs2f_4rZKHK_gMFeWJie9Q/exec";
     let uid='guest', cur='₽', appData=null, currentTaskPeriod='На день', anTab='exp', histOpen=false;
     let selDate=new Date();
     let customIncCats=JSON.parse(localStorage.getItem('incCatsV2')||'["Зарплата","Подработка","Перевод","Подарок","Другое"]');
@@ -282,8 +288,8 @@
     function checkCustomCat(){document.getElementById('fin-custom-cat').style.display=document.getElementById('fin-cat').value==='__NEW__'?'block':'none';}
     function switchTab(t,el){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));document.getElementById('sec-'+t).classList.add('active');el.classList.add('active');}
     function openFinForm(){document.getElementById('fin-edit-row').value='';document.getElementById('fin-type').value='Расход';document.getElementById('fin-cur').value=cur;document.getElementById('fin-wal').value='Наличные';document.getElementById('fin-amount').value='';document.getElementById('fin-desc').value='';document.getElementById('fin-custom-cat').value='';fillCats();document.getElementById('fin-form-title').innerText='Новая операция';document.getElementById('fin-form').classList.add('open');}
-    function editFin(r){const i=appData.finance.list.find(x=>x.row===r);if(!i)return;const t=i.amount>=0?'Доход':'Расход';document.getElementById('fin-edit-row').value=r;document.getElementById('fin-type').value=t;document.getElementById('fin-cur').value=i.currency||'₽';document.getElementById('fin-wal').value=i.wallet||'Наличные';document.getElementById('fin-amount').value=Math.abs(i.amount);fillCats();const sel=document.getElementById('fin-cat');if([...sel.options].some(o=>o.value===i.category))sel.value=i.category;else{sel.value='__NEW__';document.getElementById('fin-custom-cat').value=i.category;}checkCustomCat();document.getElementById('fin-desc').value=i.desc;document.getElementById('fin-form-title').innerText='Редактировать запись';document.getElementById('fin-form').classList.add('open');}
-    function closeFinForm(){document.getElementById('fin-form').classList.remove('open');}
+    function editFin(r){const i=appData.finance.list.find(x=>x.row===r);if(!i)return;const t=i.amount>=0?'Доход':'Расход';document.getElementById('fin-edit-row').value=r;document.getElementById('fin-type').value=t;document.getElementById('fin-cur').value=i.currency||'₽';document.getElementById('fin-wal').value=i.wallet||'Наличные';document.getElementById('fin-amount').value=Math.abs(i.amount);fillCats();const sel=document.getElementById('fin-cat');if([...sel.options].some(o=>o.value===i.category))sel.value=i.category;else{sel.value='__NEW__';document.getElementById('fin-custom-cat').value=i.category;}checkCustomCat();document.getElementById('fin-desc').value=i.desc;document.getElementById('fin-form-title').innerText='Редактировать запись';document.getElementById('fin-modal').classList.add('open');}
+    function closeFinForm(){document.getElementById('fin-modal').classList.remove('open');}
     function saveFin(){const r=Number(document.getElementById('fin-edit-row').value)||0,t=document.getElementById('fin-type').value,c=document.getElementById('fin-cur').value,w=document.getElementById('fin-wal').value,a=document.getElementById('fin-amount').value;let cat=document.getElementById('fin-cat').value;if(cat==='__NEW__'){cat=document.getElementById('fin-custom-cat').value.trim()||'Другое';if(t==='Доход'&&!customIncCats.includes(cat)){customIncCats.unshift(cat);localStorage.setItem('incCatsV2',JSON.stringify(customIncCats));}if(t==='Расход'&&!customExpCats.includes(cat)){customExpCats.unshift(cat);localStorage.setItem('expCatsV2',JSON.stringify(customExpCats));}}const d=document.getElementById('fin-desc').value;if(!a)return;closeFinForm();apiCall({action:'saveTransaction',row:r,type:t,amount:a,category:cat,desc:d,currency:c,wallet:w});}
     function switchTaskPeriod(p){currentTaskPeriod=p;['day','week','month'].forEach((k,i)=>document.getElementById('sub-'+k).classList.toggle('active',['На день','На неделю','На месяц'][i]===p));if(appData)render(appData);}
     function handleListEnter(e){if(e.key==='Enter'){const el=e.target,pos=el.selectionStart,val=el.value,ls=val.lastIndexOf('\n',pos-1)+1;if(val.slice(ls,pos).trimStart().startsWith('• ')){e.preventDefault();el.value=val.slice(0,pos)+'\n• '+val.slice(pos);el.selectionStart=el.selectionEnd=pos+3;}}}
