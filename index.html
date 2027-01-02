@@ -47,19 +47,18 @@
     .col-b { width:10px; border-radius:4px 4px 0 0; min-height:3px; }
     .col-lbl { font-size:11px; color:var(--muted); margin-top:6px; }
     .hist-toggle { width:100%; background:var(--card); border:1px solid var(--border); color:#fff; padding:14px 16px; border-radius:16px; font-size:14px; font-weight:700; display:flex; justify-content:space-between; align-items:center; cursor:pointer; margin-bottom:10px; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:13px; margin-bottom:9px; display:flex; justify-content:space-between; align-items:center; }
-    .item-title { font-weight:600; font-size:15px; white-space:pre-wrap; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:13px; margin-bottom:9px; display:flex; justify-content:space-between; align-items:center; transition:transform 0.2s ease; touch-action:pan-y; }
+    .item-title { font-weight:600; font-size:15px; white-space:pre-wrap; word-break:break-word; }
     .item-sub { font-size:12px; color:var(--muted); margin-top:4px; }
-    .form-box { background:rgba(24,12,16,0.97); border:1px solid var(--accent); border-radius:16px; padding:14px; margin-bottom:14px; display:none; }
-    .form-box.open { display:block; }  
-    .modal-wrap { position:fixed; inset:0; background:rgba(5,2,3,0.68); backdrop-filter:blur(4px); z-index:400; display:none; align-items:center; justify-content:center; padding:16px; }
+    .modal-wrap { position:fixed; inset:0; background:rgba(5,2,3,0.72); backdrop-filter:blur(4px); z-index:400; display:none; align-items:center; justify-content:center; padding:16px; }
     .modal-wrap.open { display:flex; }
-
+    .modal-box { background:#180b0e; border:1px solid var(--accent); border-radius:18px; padding:16px; width:100%; max-width:360px; box-shadow:0 12px 40px rgba(0,0,0,0.85); }
     input,select,textarea { width:100%; background:rgba(10,6,8,0.92); border:1px solid var(--border); color:var(--text); padding:11px 12px; border-radius:10px; font-size:15px; margin-bottom:10px; outline:none; }
-    .tabs-sub { display:flex; background:var(--card); padding:4px; border-radius:12px; margin-bottom:12px; border:1px solid var(--border); }
+    textarea { overflow-y:auto; -webkit-overflow-scrolling:touch; resize:none; }
+    .tabs-sub { display:flex; background:var(--card); padding:4px; border-radius:12px; margin-bottom:10px; border:1px solid var(--border); }
     .tab-sub { flex:1; text-align:center; padding:8px 4px; border-radius:9px; font-size:13px; font-weight:700; color:var(--muted); cursor:pointer; }
     .tab-sub.active { background:var(--accent); color:#fff; }
-    .task-check { width:22px; height:22px; accent-color:var(--accent); margin-right:12px; cursor:pointer; flex-shrink:0; }
+    .task-check { width:22px; height:22px; accent-color:var(--accent); margin-right:12px; cursor:pointer; flex-shrink:0; margin-top:2px; }
     .done-text { text-decoration:line-through; color:var(--muted); }
     .icon-btn { background:none; border:none; color:#a1a1aa; font-size:16px; cursor:pointer; padding:4px 6px; }
     .nav { position:fixed; bottom:0; left:0; right:0; background:rgba(14,7,10,0.96); border-top:1px solid var(--border); display:flex; padding:10px 0 16px; z-index:100; }
@@ -68,7 +67,7 @@
     .nav-item.active { color:var(--accent); }
     .nav-item.active svg { stroke:var(--accent); filter:drop-shadow(0 0 6px rgba(255,30,86,0.8)); }
     .section { display:none; } .section.active { display:block; }
-    .rem-box { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:12px; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .rem-box { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:12px; margin-bottom:10px; display:flex; flex-direction:column; }
   </style>
 </head>
 <body>
@@ -95,24 +94,6 @@
       </div>
     </div>
 
-    <div id="fin-modal" class="modal-wrap" onclick="if(event.target===this)closeFinForm()">
-      <div id="fin-form" class="form-box" style="display:block;width:100%;max-width:360px;margin:0;box-shadow:0 12px 40px rgba(0,0,0,0.85);">
-        <div style="font-weight:700;margin-bottom:10px;color:var(--accent);" id="fin-form-title">Новая операция</div>
-        <input type="hidden" id="fin-edit-row">
-        <div style="display:flex;gap:8px;">
-          <select id="fin-type" onchange="fillCats()"><option value="Доход">Доход (+)</option><option value="Расход">Расход (-)</option></select>
-          <select id="fin-cur"><option value="₽">₽ Рубли</option><option value="$">$ Доллары</option></select>
-        </div>
-        <select id="fin-wal"><option value="Наличные">Наличные</option><option value="Карта">Карта</option></select>
-        <input type="number" id="fin-amount" placeholder="Сумма">
-        <select id="fin-cat" onchange="checkCustomCat()"></select>
-        <input type="text" id="fin-custom-cat" placeholder="Название новой категории..." style="display:none;">
-        <input type="text" id="fin-desc" placeholder="Уточнение">
-        <div style="display:flex;gap:8px;"><button class="btn btn-primary" onclick="saveFin()">Сохранить</button><button class="btn" style="background:#27272a;" onclick="closeFinForm()">Отмена</button></div>
-      </div>
-    </div>
-
-
     <div class="box" id="bank-analytic">
       <div class="an-head">
         <div class="an-month" id="an-month-title">Январь 2027</div>
@@ -135,8 +116,26 @@
     </button>
     <div id="fin-list" style="display:none;"></div>
   </div>
+
+  <div id="fin-modal" class="modal-wrap" onclick="if(event.target===this)closeFinForm()">
+    <div class="modal-box">
+      <div style="font-weight:700;margin-bottom:10px;color:var(--accent);" id="fin-form-title">Новая операция</div>
+      <input type="hidden" id="fin-edit-row">
+      <div style="display:flex;gap:8px;">
+        <select id="fin-type" onchange="fillCats()"><option value="Доход">Доход (+)</option><option value="Расход">Расход (-)</option></select>
+        <select id="fin-cur"><option value="₽">₽ Рубли</option><option value="$">$ Доллары</option></select>
+      </div>
+      <select id="fin-wal"><option value="Наличные">Наличные</option><option value="Карта">Карта</option></select>
+      <input type="number" id="fin-amount" placeholder="Сумма">
+      <select id="fin-cat" onchange="checkCustomCat()"></select>
+      <button id="del-cat-btn" class="btn btn-sec" style="display:none;width:100%;padding:7px;font-size:12px;margin:-4px 0 10px;color:#fca5a5;" onclick="deleteCustomCat()">🗑 Удалить выбранную категорию</button>
+      <input type="text" id="fin-custom-cat" placeholder="Название новой категории..." style="display:none;">
+      <input type="text" id="fin-desc" placeholder="Уточнение">
+      <div style="display:flex;gap:8px;"><button class="btn btn-primary" onclick="saveFin()">Сохранить</button><button class="btn" style="background:#27272a;" onclick="closeFinForm()">Отмена</button></div>
+    </div>
+  </div>
   <div id="sec-task" class="section">
-        <div class="rem-box" style="flex-direction:column;align-items:stretch;">
+    <div class="rem-box">
       <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;cursor:pointer;">
         <input type="checkbox" id="rem-check" style="width:20px;height:20px;margin:0;accent-color:var(--accent);" onchange="saveRem()">
         Напомнить о задачах:
@@ -146,43 +145,53 @@
         <input type="time" id="rem-time" value="10:00" style="margin:0;padding:6px 10px;" onchange="saveRem()">
       </div>
     </div>
-
     <div class="tabs-sub">
       <div class="tab-sub active" id="sub-day" onclick="switchTaskPeriod('На день')">На день</div>
       <div class="tab-sub" id="sub-week" onclick="switchTaskPeriod('На неделю')">На неделю</div>
       <div class="tab-sub" id="sub-month" onclick="switchTaskPeriod('На месяц')">На месяц</div>
     </div>
-    <div id="task-edit-box" class="form-box">
-      <div style="font-weight:700;margin-bottom:10px;color:var(--accent);">Редактировать задачу</div>
-      <input type="hidden" id="task-edit-row">
-      <select id="task-edit-period"><option value="На день">На день</option><option value="На неделю">На неделю</option><option value="На месяц">На месяц</option></select>
-      <textarea id="task-edit-text" rows="3" placeholder="Текст задачи..." onkeydown="handleListEnter(event)"></textarea>
-      <div style="display:flex;gap:8px;"><button class="btn btn-primary" onclick="saveEditedTask()">Обновить</button><button class="btn" style="background:#27272a;" onclick="document.getElementById('task-edit-box').classList.remove('open')">Отмена</button></div>
-    </div>
-    <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:10px;margin-bottom:14px;">
-      <textarea id="task-input" rows="2" placeholder="Новая задача (Enter — новый пункт списка)..." style="margin-bottom:8px;" onkeydown="handleListEnter(event)"></textarea>
-      <div style="display:flex;gap:8px;">
-        <button class="btn btn-sec" style="padding:8px;" onclick="insertBullet('task-input')">• Пункт списка</button>
-        <button class="btn btn-primary" style="padding:8px;" onclick="addNewTask()">Добавить задачу</button>
-      </div>
-    </div>
+    <button class="btn btn-primary" style="margin-bottom:12px;" onclick="openTaskModal()">+ Добавить задачу</button>
     <div id="task-list"></div>
   </div>
 
   <div id="sec-note" class="section">
-    <button class="btn btn-primary" style="margin-bottom:14px;" onclick="openNoteForm()">+ Новая заметка</button>
-    <div id="note-form" class="form-box">
+    <button class="btn btn-primary" style="margin-bottom:12px;" onclick="openNoteForm()">+ Новая заметка</button>
+    <div id="note-list"></div>
+  </div>
+
+  <div id="task-modal" class="modal-wrap" onclick="if(event.target===this)closeTaskModal()">
+    <div class="modal-box">
+      <div style="font-weight:700;margin-bottom:10px;color:var(--accent);" id="task-modal-title">Новая задача</div>
+      <input type="hidden" id="task-edit-row">
+      <select id="task-edit-period"><option value="На день">На день</option><option value="На неделю">На неделю</option><option value="На месяц">На месяц</option></select>
+      <textarea id="task-edit-text" rows="6" placeholder="Текст задачи (Enter — новый пункт списка)..." onkeydown="handleListEnter(event)"></textarea>
+      <div style="display:flex;gap:8px;"><button class="btn btn-primary" onclick="saveTaskModal()">Сохранить</button><button class="btn" style="background:#27272a;" onclick="closeTaskModal()">Отмена</button></div>
+    </div>
+  </div>
+
+  <div id="note-modal" class="modal-wrap" onclick="if(event.target===this)closeNoteForm()">
+    <div class="modal-box">
       <div style="font-weight:700;margin-bottom:10px;color:var(--accent);" id="note-form-title">Новая заметка</div>
       <input type="hidden" id="note-edit-row">
       <input type="text" id="note-title" placeholder="Заголовок">
-      <textarea id="note-text" rows="5" placeholder="Текст (Enter — новый пункт списка)..." onkeydown="handleListEnter(event)"></textarea>
-      <div style="display:flex;gap:8px;">
-        <button class="btn btn-sec" onclick="insertBullet('note-text')">• Список</button>
-        <button class="btn btn-primary" onclick="saveNote()">Сохранить</button>
-        <button class="btn" style="background:#27272a;" onclick="closeNoteForm()">Отмена</button>
-      </div>
+      <textarea id="note-text" rows="7" placeholder="Текст (Enter — новый пункт списка)..." onkeydown="handleListEnter(event)"></textarea>
+      <div style="display:flex;gap:8px;"><button class="btn btn-primary" onclick="saveNote()">Сохранить</button><button class="btn" style="background:#27272a;" onclick="closeNoteForm()">Отмена</button></div>
     </div>
-    <div id="note-list"></div>
+  </div>
+
+  <div id="view-modal" class="modal-wrap" onclick="if(event.target===this)closeViewModal()">
+    <div class="modal-box">
+      <div style="font-weight:800;font-size:17px;margin-bottom:8px;color:var(--accent);" id="view-title"></div>
+      <div id="view-body" style="max-height:55vh;overflow-y:auto;-webkit-overflow-scrolling:touch;font-size:15px;line-height:1.45;color:#f4f4f5;white-space:pre-wrap;word-break:break-word;margin-bottom:14px;padding:10px;background:rgba(0,0,0,0.35);border-radius:12px;"></div>
+      <div style="display:flex;gap:8px;"><button class="btn btn-sec" id="view-edit-btn">✎ Изменить</button><button class="btn" style="background:#27272a;" onclick="closeViewModal()">Закрыть</button></div>
+    </div>
+  </div>
+
+  <div id="confirm-modal" class="modal-wrap" onclick="if(event.target===this)closeConfirm(false)">
+    <div class="modal-box" style="text-align:center;">
+      <div style="font-size:18px;font-weight:800;color:var(--accent);margin-bottom:16px;" id="confirm-text">Вы точно хотите удалить?</div>
+      <div style="display:flex;gap:10px;"><button class="btn btn-primary" onclick="closeConfirm(true)">Да</button><button class="btn" style="background:#27272a;" onclick="closeConfirm(false)">Нет</button></div>
+    </div>
   </div>
 
   <div class="nav">
@@ -192,10 +201,11 @@
   </div>
   <script>
     const API_URL="https://script.google.com/macros/s/AKfycbwOAedSIXKFmcDHJe75pR4OLzxWX62sD1HeoXXX81W54NoTKs2f_4rZKHK_gMFeWJie9Q/exec";
-    let uid='guest', cur='₽', appData=null, currentTaskPeriod='На день', anTab='exp', histOpen=false;
-    let selDate=new Date();
-    let customIncCats=JSON.parse(localStorage.getItem('incCatsV2')||'["Зарплата","Подработка","Перевод","Подарок","Другое"]');
-    let customExpCats=JSON.parse(localStorage.getItem('expCatsV2')||'["Еда и продукты","Транспорт","Дом и связь","Покупки","Отдых","Здоровье","Другое"]');
+    let uid='guest', cur='₽', appData=null, currentTaskPeriod='На день', anTab='exp', histOpen=false, selDate=new Date(), confirmCb=null;
+    const BASE_INC=["Зарплата","Подработка","Перевод","Подарок","Другое"];
+    const BASE_EXP=["Еда и продукты","Транспорт","Дом и связь","Покупки","Отдых","Здоровье","Другое"];
+    let customIncCats=JSON.parse(localStorage.getItem('incCatsV2')||JSON.stringify(BASE_INC));
+    let customExpCats=JSON.parse(localStorage.getItem('expCatsV2')||JSON.stringify(BASE_EXP));
     const PAL=['#ff1e56','#10b981','#3b82f6','#f59e0b','#8b5cf6','#ec4899','#14b8a6','#f97316'];
     const MONTHS=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
     const MSHORT=['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
@@ -204,109 +214,68 @@
       Telegram.WebApp.ready(); Telegram.WebApp.expand();
       if(Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user){uid=String(Telegram.WebApp.initDataUnsafe.user.id);}
     }
-
     setTimeout(()=>{const sp=document.getElementById('splash');if(sp)sp.classList.add('hide');},1800);
     async function apiCall(p){p.uid=uid;const r=await fetch(API_URL,{method:'POST',body:JSON.stringify(p)});render(await r.json());}
     async function loadInitial(){const r=await fetch(API_URL+'?uid='+encodeURIComponent(uid));render(await r.json());}
 
-    function setCur(c){
-      cur=c;
-      document.getElementById('cur-rub').classList.toggle('active',c==='₽');
-      document.getElementById('cur-usd').classList.toggle('active',c==='$');
-      if(appData)render(appData);
-    }
-
+    function askConfirm(txt,cb){document.getElementById('confirm-text').innerText=txt;confirmCb=cb;document.getElementById('confirm-modal').classList.add('open');}
+    function closeConfirm(ok){document.getElementById('confirm-modal').classList.remove('open');if(confirmCb)confirmCb(ok);confirmCb=null;}
+    function setCur(c){cur=c;document.getElementById('cur-rub').classList.toggle('active',c==='₽');document.getElementById('cur-usd').classList.toggle('active',c==='$');if(appData)render(appData);}
     function shiftMonth(d){selDate.setMonth(selDate.getMonth()+d);if(appData)render(appData);}
     function selectMonth(y,m){selDate=new Date(y,m,1);if(appData)render(appData);}
-    function toggleHistory(){
-      histOpen=!histOpen;
-      document.getElementById('fin-list').style.display=histOpen?'block':'none';
-      document.getElementById('hist-arrow').innerText=histOpen?'▴':'▾';
-    }
-    function setAnTab(t){
-      anTab=t;
-      ['exp','inc','all'].forEach(x=>document.getElementById('antab-'+x).classList.toggle('active',x===t));
-      if(appData)render(appData);
-    }
-    function parseMonthYear(str){
-      const m=String(str||'').match(/(\d{2})\.(\d{2})(?:\.(\d{4}))?/);
-      if(!m)return {m:-1,y:-1};
-      return {m:Number(m[2])-1,y:m[3]?Number(m[3]):2027};
-    }
-
+    function toggleHistory(){histOpen=!histOpen;document.getElementById('fin-list').style.display=histOpen?'block':'none';document.getElementById('hist-arrow').innerText=histOpen?'▴':'▾';}
+    function setAnTab(t){anTab=t;['exp','inc','all'].forEach(x=>document.getElementById('antab-'+x).classList.toggle('active',x===t));if(appData)render(appData);}
+    function parseMonthYear(str){const m=String(str||'').match(/(\d{2})\.(\d{2})(?:\.(\d{4}))?/);if(!m)return {m:-1,y:-1};return {m:Number(m[2])-1,y:m[3]?Number(m[3]):2027};}
     function buildCatRows(items){
-      let tot=0, map={};
-      items.forEach(i=>{const v=Math.abs(i.amount);tot+=v;if(!map[i.category])map[i.category]={sum:0,cnt:0};map[i.category].sum+=v;map[i.category].cnt++;});
-      const rows=Object.entries(map).sort((a,b)=>b[1].sum-a[1].sum);
-      if(!rows.length)return '';
+      let tot=0,map={};items.forEach(i=>{const v=Math.abs(i.amount);tot+=v;if(!map[i.category])map[i.category]={sum:0,cnt:0};map[i.category].sum+=v;map[i.category].cnt++;});
+      const rows=Object.entries(map).sort((a,b)=>b[1].sum-a[1].sum);if(!rows.length)return '';
       return `<div class="seg-bar">${rows.map(([k,v],idx)=>`<div style="width:${Math.max(3,Math.round(v.sum/tot*100))}%;background:${PAL[idx%PAL.length]};"></div>`).join('')}</div>`+rows.map(([k,v],idx)=>{const pct=Math.max(1,Math.round(v.sum/tot*100));return `<div class="cat-row"><div style="display:flex;align-items:center;"><div class="cat-dot" style="background:${PAL[idx%PAL.length]};">${k[0].toUpperCase()}</div><div><div style="font-weight:700;font-size:14px;">${k}</div><div style="font-size:11px;color:var(--muted);">${v.cnt} опер.</div></div></div><div style="text-align:right;"><div style="font-weight:700;font-size:14px;">${v.sum.toLocaleString('ru-RU')} ${cur}</div><div style="font-size:11px;color:var(--muted);">${pct}%</div></div></div>`;}).join('');
     }
-
     function renderAnalytic(allList){
-      const m=selDate.getMonth(), y=selDate.getFullYear();
-      document.getElementById('an-month-title').innerText=MONTHS[m]+' '+y;
-      const box=document.getElementById('an-content');
-      const mItems=allList.filter(i=>{const d=parseMonthYear(i.date);return d.m===m&&d.y===y;});
-
+      const m=selDate.getMonth(),y=selDate.getFullYear();document.getElementById('an-month-title').innerText=MONTHS[m]+' '+y;const box=document.getElementById('an-content'),mItems=allList.filter(i=>{const d=parseMonthYear(i.date);return d.m===m&&d.y===y;});
       if(anTab==='all'){
-        let expList=[], incList=[], expSum=0, incSum=0;
-        mItems.forEach(i=>{if(i.amount<0){expSum+=Math.abs(i.amount);expList.push(i);}else{incSum+=i.amount;incList.push(i);}});
-        let cols=[], maxV=1;
-        for(let k=4;k>=0;k--){
-          let dt=new Date(y,m-k,1), cm=dt.getMonth(), cy=dt.getFullYear(), e=0, inc=0;
-          allList.forEach(i=>{const d=parseMonthYear(i.date);if(d.m===cm&&d.y===cy){if(i.amount<0)e+=Math.abs(i.amount);else inc+=i.amount;}});
-          maxV=Math.max(maxV,e,inc);
-          cols.push({lbl:MSHORT[cm],y:cy,m:cm,e,inc,act:k===0});
-        }
-        const diff=incSum-expSum;
-        const detExp=expList.length?`<div style="font-size:12px;font-weight:800;color:var(--red);margin-top:14px;">ОТКУДА РАСХОДЫ:</div>${buildCatRows(expList)}`:'';
-        const detInc=incList.length?`<div style="font-size:12px;font-weight:800;color:var(--green);margin-top:14px;">ОТКУДА ДОХОДЫ:</div>${buildCatRows(incList)}`:'';
-        const emptyDet=(!expList.length&&!incList.length)?'<div style="text-align:center;color:var(--muted);padding:12px;font-size:13px;">Операций за этот месяц нет</div>':'';
-        box.innerHTML=`<div style="display:flex;justify-content:space-between;margin-bottom:8px;"><div><div style="font-size:20px;font-weight:800;">${expSum.toLocaleString('ru-RU')} ${cur}</div><div style="font-size:11px;color:var(--muted);">Расход</div></div><div style="text-align:right;"><div style="font-size:20px;font-weight:800;">${incSum.toLocaleString('ru-RU')} ${cur}</div><div style="font-size:11px;color:var(--muted);">Доход</div></div></div><div class="chart-cols">${cols.map(c=>`<div class="col-group ${c.act?'act-col':''}" onclick="selectMonth(${c.y},${c.m})"><div class="col-bars"><div class="col-b" style="height:${Math.max(4,Math.round(c.e/maxV*76))}px;background:${c.act?'var(--red)':'#3f2229'};"></div><div class="col-b" style="height:${Math.max(4,Math.round(c.inc/maxV*76))}px;background:${c.act?'var(--green)':'#18382d'};"></div></div><div class="col-lbl" style="color:${c.act?'#fff':'var(--muted)'}">${c.lbl}</div></div>`).join('')}</div><div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.06);display:flex;justify-content:space-between;font-size:13px;"><span style="color:var(--muted);">Баланс за месяц</span><span style="font-weight:800;color:${diff>=0?'var(--green)':'var(--red)'}">${diff>=0?'+':''}${diff.toLocaleString('ru-RU')} ${cur}</span></div>${detExp}${detInc}${emptyDet}`;
-        return;
+        let expList=[],incList=[],expSum=0,incSum=0;mItems.forEach(i=>{if(i.amount<0){expSum+=Math.abs(i.amount);expList.push(i);}else{incSum+=i.amount;incList.push(i);}});
+        let cols=[],maxV=1;for(let k=4;k>=0;k--){let dt=new Date(y,m-k,1),cm=dt.getMonth(),cy=dt.getFullYear(),e=0,inc=0;allList.forEach(i=>{const d=parseMonthYear(i.date);if(d.m===cm&&d.y===cy){if(i.amount<0)e+=Math.abs(i.amount);else inc+=i.amount;}});maxV=Math.max(maxV,e,inc);cols.push({lbl:MSHORT[cm],y:cy,m:cm,e,inc,act:k===0});}
+        const diff=incSum-expSum,detExp=expList.length?`<div style="font-size:12px;font-weight:800;color:var(--red);margin-top:14px;">ОТКУДА РАСХОДЫ:</div>${buildCatRows(expList)}`:'',detInc=incList.length?`<div style="font-size:12px;font-weight:800;color:var(--green);margin-top:14px;">ОТКУДА ДОХОДЫ:</div>${buildCatRows(incList)}`:'',emptyDet=(!expList.length&&!incList.length)?'<div style="text-align:center;color:var(--muted);padding:12px;font-size:13px;">Операций за этот месяц нет</div>':'';
+        box.innerHTML=`<div style="display:flex;justify-content:space-between;margin-bottom:8px;"><div><div style="font-size:20px;font-weight:800;">${expSum.toLocaleString('ru-RU')} ${cur}</div><div style="font-size:11px;color:var(--muted);">Расход</div></div><div style="text-align:right;"><div style="font-size:20px;font-weight:800;">${incSum.toLocaleString('ru-RU')} ${cur}</div><div style="font-size:11px;color:var(--muted);">Доход</div></div></div><div class="chart-cols">${cols.map(c=>`<div class="col-group ${c.act?'act-col':''}" onclick="selectMonth(${c.y},${c.m})"><div class="col-bars"><div class="col-b" style="height:${Math.max(4,Math.round(c.e/maxV*76))}px;background:${c.act?'var(--red)':'#3f2229'};"></div><div class="col-b" style="height:${Math.max(4,Math.round(c.inc/maxV*76))}px;background:${c.act?'var(--green)':'#18382d'};"></div></div><div class="col-lbl" style="color:${c.act?'#fff':'var(--muted)'}">${c.lbl}</div></div>`).join('')}</div><div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.06);display:flex;justify-content:space-between;font-size:13px;"><span style="color:var(--muted);">Баланс за месяц</span><span style="font-weight:800;color:${diff>=0?'var(--green)':'var(--red)'}">${diff>=0?'+':''}${diff.toLocaleString('ru-RU')} ${cur}</span></div>${detExp}${detInc}${emptyDet}`;return;
       }
-
-      const f=mItems.filter(i=>anTab==='exp'?i.amount<0:i.amount>0);
-      if(!f.length){box.innerHTML='<div style="text-align:center;color:var(--muted);padding:16px;font-size:13px;">Операций за этот месяц пока нет</div>';return;}
-      const tot=f.reduce((s,i)=>s+Math.abs(i.amount),0);
-      box.innerHTML=`<div style="font-size:24px;font-weight:800;">${tot.toLocaleString('ru-RU')} ${cur}</div>`+buildCatRows(f);
+      const f=mItems.filter(i=>anTab==='exp'?i.amount<0:i.amount>0);if(!f.length){box.innerHTML='<div style="text-align:center;color:var(--muted);padding:16px;font-size:13px;">Операций за этот месяц пока нет</div>';return;}
+      box.innerHTML=`<div style="font-size:24px;font-weight:800;">${f.reduce((s,i)=>s+Math.abs(i.amount),0).toLocaleString('ru-RU')} ${cur}</div>`+buildCatRows(f);
     }
+    let sx=0;function tStart(e){sx=e.touches[0].clientX;}function tMove(e,el){const dx=e.touches[0].clientX-sx;if(dx<0)el.style.transform=`translateX(${Math.max(dx,-90)}px)`;}function tEnd(e,el,r){const dx=e.changedTouches[0].clientX-sx;el.style.transform='';if(dx<-65)askConfirm('Вы точно хотите удалить?',ok=>{if(ok)delItem('Финансы',r);});}
     function render(data){
       appData=data;const sp=document.getElementById('splash');if(sp)sp.classList.add('hide');
       const fList=(data.finance&&data.finance.list?data.finance.list:[]).filter(i=>(i.currency||'₽')===cur);
-      let inc=0,exp=0,cash=0,card=0;
-      fList.forEach(i=>{const v=Number(i.amount)||0;if(v>0)inc+=v;else exp+=Math.abs(v);if(i.wallet==='Карта')card+=v;else cash+=v;});
-      document.getElementById('bal-total').innerText=(cash+card).toLocaleString('ru-RU')+' '+cur;
-      document.getElementById('bal-cash').innerText=cash.toLocaleString('ru-RU')+' '+cur;
-      document.getElementById('bal-card').innerText=card.toLocaleString('ru-RU')+' '+cur;
-      document.getElementById('bal-inc').innerText='+'+inc.toLocaleString('ru-RU')+' '+cur;
-      document.getElementById('bal-exp').innerText='-'+exp.toLocaleString('ru-RU')+' '+cur;
-      renderAnalytic(fList);
-      document.getElementById('hist-title').innerText='История операций ('+fList.length+')';
-      document.getElementById('fin-list').innerHTML=fList.map(i=>`<div class="card"><div style="flex:1;"><div class="item-title">${i.category} ${i.desc?'— '+i.desc:''}</div><div class="item-sub">${i.date} • ${i.wallet||'Наличные'}</div></div><div style="display:flex;align-items:center;gap:4px;"><div style="font-weight:700;margin-right:6px;color:${i.amount>=0?'var(--green)':'var(--red)'}">${i.amount>=0?'+':''}${Number(i.amount).toLocaleString('ru-RU')} ${cur}</div><button class="icon-btn" onclick="editFin(${i.row})">✎</button><button class="icon-btn" onclick="delItem('Финансы',${i.row})">×</button></div></div>`).join('')||'<div style="text-align:center;color:var(--muted);padding:16px;">Операций в этой валюте пока нет</div>';
-            if(data.reminder){document.getElementById('rem-check').checked=data.reminder.enabled;if(data.reminder.date)document.getElementById('rem-date').value=data.reminder.date;if(data.reminder.time)document.getElementById('rem-time').value=data.reminder.time;}
-
-      document.getElementById('task-list').innerHTML=(data.tasks||[]).filter(t=>t.period===currentTaskPeriod).map(t=>`<div class="card"><div style="display:flex;align-items:flex-start;flex:1;"><input type="checkbox" class="task-check" ${t.done?'checked':''} onchange="toggleT(${t.row},this.checked)"><div><div class="item-title ${t.done?'done-text':''}">${t.text}</div><div class="item-sub">${t.date}</div></div></div><div style="display:flex;align-items:center;"><button class="icon-btn" onclick="editTask(${t.row})">✎</button><button class="icon-btn" onclick="delItem('Задачи',${t.row})">×</button></div></div>`).join('')||'<div style="text-align:center;color:var(--muted);padding:16px;">Задач пока нет</div>';
-      document.getElementById('note-list').innerHTML=(data.notes||[]).map(n=>`<div class="card" style="align-items:flex-start;"><div style="flex:1;padding-right:8px;"><div class="item-title">${n.title}</div><div style="font-size:14px;color:#e4e4e7;margin-top:6px;white-space:pre-wrap;">${n.text}</div><div class="item-sub" style="margin-top:8px;">${n.date}</div></div><div style="display:flex;"><button class="icon-btn" onclick="editNote(${n.row})">✎</button><button class="icon-btn" onclick="delItem('Заметки',${n.row})">×</button></div></div>`).join('')||'<div style="text-align:center;color:var(--muted);padding:16px;">Заметок пока нет</div>';
+      let inc=0,exp=0,cash=0,card=0;fList.forEach(i=>{const v=Number(i.amount)||0;if(v>0)inc+=v;else exp+=Math.abs(v);if(i.wallet==='Карта')card+=v;else cash+=v;});
+      document.getElementById('bal-total').innerText=(cash+card).toLocaleString('ru-RU')+' '+cur;document.getElementById('bal-cash').innerText=cash.toLocaleString('ru-RU')+' '+cur;document.getElementById('bal-card').innerText=card.toLocaleString('ru-RU')+' '+cur;document.getElementById('bal-inc').innerText='+'+inc.toLocaleString('ru-RU')+' '+cur;document.getElementById('bal-exp').innerText='-'+exp.toLocaleString('ru-RU')+' '+cur;
+      renderAnalytic(fList);document.getElementById('hist-title').innerText='История операций ('+fList.length+')';
+      document.getElementById('fin-list').innerHTML=fList.map(i=>`<div class="card" ontouchstart="tStart(event)" ontouchmove="tMove(event,this)" ontouchend="tEnd(event,this,${i.row})"><div style="flex:1;"><div class="item-title">${i.category} ${i.desc?'— '+i.desc:''}</div><div class="item-sub">${i.date} • ${i.wallet||'Наличные'} • ← свайп</div></div><div style="display:flex;align-items:center;gap:4px;"><div style="font-weight:700;margin-right:4px;color:${i.amount>=0?'var(--green)':'var(--red)'}">${i.amount>=0?'+':''}${Number(i.amount).toLocaleString('ru-RU')} ${cur}</div><button class="icon-btn" onclick="editFin(${i.row})">✎</button></div></div>`).join('')||'<div style="text-align:center;color:var(--muted);padding:16px;">Операций в этой валюте пока нет</div>';
+      if(data.reminder){document.getElementById('rem-check').checked=data.reminder.enabled;if(data.reminder.date)document.getElementById('rem-date').value=data.reminder.date;if(data.reminder.time)document.getElementById('rem-time').value=data.reminder.time;}
+      document.getElementById('task-list').innerHTML=(data.tasks||[]).filter(t=>t.period===currentTaskPeriod).map(t=>`<div class="card"><div style="display:flex;align-items:flex-start;flex:1;min-width:0;"><input type="checkbox" class="task-check" ${t.done?'checked':''} onchange="onTaskCheck(this,${t.row})"><div style="flex:1;min-width:0;cursor:pointer;" onclick="viewTask(${t.row})"><div class="item-title ${t.done?'done-text':''}">${t.text}</div><div class="item-sub">${t.date}</div></div></div><div style="display:flex;align-items:center;"><button class="icon-btn" onclick="editTask(${t.row})">✎</button><button class="icon-btn" onclick="askConfirm('Вы точно хотите удалить?',ok=>{if(ok)delItem('Задачи',${t.row});})">×</button></div></div>`).join('')||'<div style="text-align:center;color:var(--muted);padding:16px;">Задач пока нет</div>';
+      document.getElementById('note-list').innerHTML=(data.notes||[]).map(n=>`<div class="card" style="align-items:flex-start;"><div style="flex:1;min-width:0;padding-right:8px;cursor:pointer;" onclick="viewNote(${n.row})"><div class="item-title">${n.title}</div><div style="font-size:14px;color:#e4e4e7;margin-top:6px;white-space:pre-wrap;max-height:72px;overflow:hidden;">${n.text}</div><div class="item-sub" style="margin-top:8px;">${n.date}</div></div><div style="display:flex;"><button class="icon-btn" onclick="editNote(${n.row})">✎</button><button class="icon-btn" onclick="askConfirm('Вы точно хотите удалить?',ok=>{if(ok)delItem('Заметки',${n.row});})">×</button></div></div>`).join('')||'<div style="text-align:center;color:var(--muted);padding:16px;">Заметок пока нет</div>';
     }
-    function fillCats(){const t=document.getElementById('fin-type').value,l=t==='Доход'?customIncCats:customExpCats;document.getElementById('fin-cat').innerHTML=l.map(c=>`<option value="${c}">${c}</option>`).join('')+'<option value="__NEW__">+ Своя категория...</option>';checkCustomCat();}
-    function checkCustomCat(){document.getElementById('fin-custom-cat').style.display=document.getElementById('fin-cat').value==='__NEW__'?'block':'none';}
+    function fillCats(){const t=document.getElementById('fin-type').value,l=t==='Доход'?customIncCats:customExpCats;document.getElementById('fin-cat').innerHTML=l.map(c=>`<option value="${c}">${c}</option>`).join('')+'<option value="NEW_CAT">+ Своя категория...</option>';checkCustomCat();}
+    function checkCustomCat(){const t=document.getElementById('fin-type').value,v=document.getElementById('fin-cat').value,base=t==='Доход'?BASE_INC:BASE_EXP;document.getElementById('fin-custom-cat').style.display=v==='NEW_CAT'?'block':'none';document.getElementById('del-cat-btn').style.display=(v!=='NEW_CAT'&&!base.includes(v))?'block':'none';}
+    function deleteCustomCat(){const t=document.getElementById('fin-type').value,v=document.getElementById('fin-cat').value;askConfirm('Удалить категорию «'+v+'»?',ok=>{if(!ok)return;if(t==='Доход'){customIncCats=customIncCats.filter(x=>x!==v);localStorage.setItem('incCatsV2',JSON.stringify(customIncCats));}else{customExpCats=customExpCats.filter(x=>x!==v);localStorage.setItem('expCatsV2',JSON.stringify(customExpCats));}fillCats();});}
     function switchTab(t,el){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));document.getElementById('sec-'+t).classList.add('active');el.classList.add('active');}
     function openFinForm(){document.getElementById('fin-edit-row').value='';document.getElementById('fin-type').value='Расход';document.getElementById('fin-cur').value=cur;document.getElementById('fin-wal').value='Наличные';document.getElementById('fin-amount').value='';document.getElementById('fin-desc').value='';document.getElementById('fin-custom-cat').value='';fillCats();document.getElementById('fin-form-title').innerText='Новая операция';document.getElementById('fin-modal').classList.add('open');}
-    function editFin(r){const i=appData.finance.list.find(x=>x.row===r);if(!i)return;const t=i.amount>=0?'Доход':'Расход';document.getElementById('fin-edit-row').value=r;document.getElementById('fin-type').value=t;document.getElementById('fin-cur').value=i.currency||'₽';document.getElementById('fin-wal').value=i.wallet||'Наличные';document.getElementById('fin-amount').value=Math.abs(i.amount);fillCats();const sel=document.getElementById('fin-cat');if([...sel.options].some(o=>o.value===i.category))sel.value=i.category;else{sel.value='__NEW__';document.getElementById('fin-custom-cat').value=i.category;}checkCustomCat();document.getElementById('fin-desc').value=i.desc;document.getElementById('fin-form-title').innerText='Редактировать запись';document.getElementById('fin-modal').classList.add('open');}
+    function editFin(r){const i=appData.finance.list.find(x=>x.row===r);if(!i)return;const t=i.amount>=0?'Доход':'Расход';document.getElementById('fin-edit-row').value=r;document.getElementById('fin-type').value=t;document.getElementById('fin-cur').value=i.currency||'₽';document.getElementById('fin-wal').value=i.wallet||'Наличные';document.getElementById('fin-amount').value=Math.abs(i.amount);fillCats();const sel=document.getElementById('fin-cat');if([...sel.options].some(o=>o.value===i.category))sel.value=i.category;else{sel.value='NEW_CAT';document.getElementById('fin-custom-cat').value=i.category;}checkCustomCat();document.getElementById('fin-desc').value=i.desc;document.getElementById('fin-form-title').innerText='Редактировать запись';document.getElementById('fin-modal').classList.add('open');}
     function closeFinForm(){document.getElementById('fin-modal').classList.remove('open');}
-    function saveFin(){const r=Number(document.getElementById('fin-edit-row').value)||0,t=document.getElementById('fin-type').value,c=document.getElementById('fin-cur').value,w=document.getElementById('fin-wal').value,a=document.getElementById('fin-amount').value;let cat=document.getElementById('fin-cat').value;if(cat==='__NEW__'){cat=document.getElementById('fin-custom-cat').value.trim()||'Другое';if(t==='Доход'&&!customIncCats.includes(cat)){customIncCats.unshift(cat);localStorage.setItem('incCatsV2',JSON.stringify(customIncCats));}if(t==='Расход'&&!customExpCats.includes(cat)){customExpCats.unshift(cat);localStorage.setItem('expCatsV2',JSON.stringify(customExpCats));}}const d=document.getElementById('fin-desc').value;if(!a)return;closeFinForm();apiCall({action:'saveTransaction',row:r,type:t,amount:a,category:cat,desc:d,currency:c,wallet:w});}
+    function saveFin(){const r=Number(document.getElementById('fin-edit-row').value)||0,t=document.getElementById('fin-type').value,c=document.getElementById('fin-cur').value,w=document.getElementById('fin-wal').value,a=document.getElementById('fin-amount').value;let cat=document.getElementById('fin-cat').value;if(cat==='NEW_CAT'){cat=document.getElementById('fin-custom-cat').value.trim()||'Другое';if(t==='Доход'&&!customIncCats.includes(cat)){customIncCats.unshift(cat);localStorage.setItem('incCatsV2',JSON.stringify(customIncCats));}if(t==='Расход'&&!customExpCats.includes(cat)){customExpCats.unshift(cat);localStorage.setItem('expCatsV2',JSON.stringify(customExpCats));}}const d=document.getElementById('fin-desc').value;if(!a)return;closeFinForm();apiCall({action:'saveTransaction',row:r,type:t,amount:a,category:cat,desc:d,currency:c,wallet:w});}
     function switchTaskPeriod(p){currentTaskPeriod=p;['day','week','month'].forEach((k,i)=>document.getElementById('sub-'+k).classList.toggle('active',['На день','На неделю','На месяц'][i]===p));if(appData)render(appData);}
     function handleListEnter(e){if(e.key==='Enter'){const el=e.target,pos=el.selectionStart,val=el.value,ls=val.lastIndexOf('\n',pos-1)+1;if(val.slice(ls,pos).trimStart().startsWith('• ')){e.preventDefault();el.value=val.slice(0,pos)+'\n• '+val.slice(pos);el.selectionStart=el.selectionEnd=pos+3;}}}
-    function insertBullet(id){const el=document.getElementById(id),pos=el.selectionStart,val=el.value,pre=(pos>0&&val[pos-1]!=='\n')?'\n• ':'• ';el.value=val.slice(0,pos)+pre+val.slice(pos);el.focus();el.selectionStart=el.selectionEnd=pos+pre.length;}
-    function addNewTask(){const t=document.getElementById('task-input').value.trim();if(!t)return;document.getElementById('task-input').value='';apiCall({action:'saveTaskItem',row:0,period:currentTaskPeriod,text:t});}
-    function editTask(r){const t=appData.tasks.find(x=>x.row===r);if(!t)return;document.getElementById('task-edit-row').value=r;document.getElementById('task-edit-period').value=t.period;document.getElementById('task-edit-text').value=t.text;document.getElementById('task-edit-box').classList.add('open');}
-    function saveEditedTask(){const r=Number(document.getElementById('task-edit-row').value),p=document.getElementById('task-edit-period').value,t=document.getElementById('task-edit-text').value.trim();if(!t)return;document.getElementById('task-edit-box').classList.remove('open');apiCall({action:'saveTaskItem',row:r,period:p,text:t});}
-        function saveRem(){const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Moscow';apiCall({action:'saveReminder',enabled:document.getElementById('rem-check').checked,date:document.getElementById('rem-date').value,time:document.getElementById('rem-time').value,tz:tz});}
-
-    function openNoteForm(){document.getElementById('note-edit-row').value='';document.getElementById('note-title').value='';document.getElementById('note-text').value='';document.getElementById('note-form-title').innerText='Новая заметка';document.getElementById('note-form').classList.add('open');}
-    function editNote(r){const n=appData.notes.find(x=>x.row===r);if(!n)return;document.getElementById('note-edit-row').value=r;document.getElementById('note-title').value=n.title;document.getElementById('note-text').value=n.text;document.getElementById('note-form-title').innerText='Редактировать заметку';document.getElementById('note-form').classList.add('open');}
-    function closeNoteForm(){document.getElementById('note-form').classList.remove('open');}
+    function openTaskModal(){document.getElementById('task-edit-row').value='';document.getElementById('task-edit-period').value=currentTaskPeriod;document.getElementById('task-edit-text').value='';document.getElementById('task-modal-title').innerText='Новая задача';document.getElementById('task-modal').classList.add('open');}
+    function editTask(r){const t=appData.tasks.find(x=>x.row===r);if(!t)return;document.getElementById('task-edit-row').value=r;document.getElementById('task-edit-period').value=t.period;document.getElementById('task-edit-text').value=t.text;document.getElementById('task-modal-title').innerText='Редактировать задачу';document.getElementById('task-modal').classList.add('open');}
+    function closeTaskModal(){document.getElementById('task-modal').classList.remove('open');}
+    function saveTaskModal(){const r=Number(document.getElementById('task-edit-row').value)||0,p=document.getElementById('task-edit-period').value,t=document.getElementById('task-edit-text').value.trim();if(!t)return;closeTaskModal();apiCall({action:'saveTaskItem',row:r,period:p,text:t});}
+    function onTaskCheck(cb,r){const want=cb.checked;cb.checked=!want;askConfirm(want?'Завершить задачу?':'Вернуть задачу в работу?',ok=>{if(ok){cb.checked=want;apiCall({action:'toggleTask',row:r,isDone:want});}});}
+    function viewTask(r){const t=appData.tasks.find(x=>x.row===r);if(!t)return;document.getElementById('view-title').innerText=t.period+' • '+t.date;document.getElementById('view-body').innerText=t.text;document.getElementById('view-edit-btn').onclick=()=>{closeViewModal();editTask(r);};document.getElementById('view-modal').classList.add('open');}
+    function viewNote(r){const n=appData.notes.find(x=>x.row===r);if(!n)return;document.getElementById('view-title').innerText=n.title;document.getElementById('view-body').innerText=n.text||'Пустая заметка';document.getElementById('view-edit-btn').onclick=()=>{closeViewModal();editNote(r);};document.getElementById('view-modal').classList.add('open');}
+    function closeViewModal(){document.getElementById('view-modal').classList.remove('open');}
+    function saveRem(){const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Moscow';apiCall({action:'saveReminder',enabled:document.getElementById('rem-check').checked,date:document.getElementById('rem-date').value,time:document.getElementById('rem-time').value,tz:tz});}
+    function openNoteForm(){document.getElementById('note-edit-row').value='';document.getElementById('note-title').value='';document.getElementById('note-text').value='';document.getElementById('note-form-title').innerText='Новая заметка';document.getElementById('note-modal').classList.add('open');}
+    function editNote(r){const n=appData.notes.find(x=>x.row===r);if(!n)return;document.getElementById('note-edit-row').value=r;document.getElementById('note-title').value=n.title;document.getElementById('note-text').value=n.text;document.getElementById('note-form-title').innerText='Редактировать заметку';document.getElementById('note-modal').classList.add('open');}
+    function closeNoteForm(){document.getElementById('note-modal').classList.remove('open');}
     function saveNote(){const r=Number(document.getElementById('note-edit-row').value)||0,t=document.getElementById('note-title').value.trim(),x=document.getElementById('note-text').value.trim();if(!t)return;closeNoteForm();apiCall({action:'saveNoteItem',row:r,title:t,text:x});}
     function delItem(s,r){apiCall({action:'deleteRow',sheetName:s,row:r});}
     loadInitial();
